@@ -13,6 +13,9 @@ namespace Impounded
     [RequireComponent(typeof(PlayerInput))]
     public class AnimalController : MonoBehaviour
     {
+        [Header("Identity")]
+        [SerializeField] private AnimalKind kind = AnimalKind.Dog;
+
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 5f;
         [SerializeField] private float acceleration = 30f;
@@ -26,6 +29,7 @@ namespace Impounded
         [Tooltip("How early before landing a jump press is remembered.")]
         [SerializeField] private float jumpBufferTime = 0.12f;
 
+        public AnimalKind Kind => kind;
         public bool IsGrounded { get; private set; }
         public float CurrentSpeed => new Vector2(horizontalVelocity.x, horizontalVelocity.z).magnitude;
         public float NormalizedSpeed => moveSpeed > 0.01f ? CurrentSpeed / moveSpeed : 0f;

@@ -2,6 +2,10 @@
 
 ## Vertical slice (current focus)
 
+**Status:** all code for Milestones 1–3 is written and in the repo; the
+checkboxes below get ticked once each piece is wired up and verified in the
+editor (see EDITOR_SETUP.md).
+
 ### Milestone 1 — Two animals in a room
 Two playable animals moving around a greybox room in split-screen, with the
 toon shader applied.

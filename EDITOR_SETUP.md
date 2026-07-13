@@ -1,11 +1,16 @@
-# Editor Setup — Milestone 1
+# Editor Setup — Milestones 1–3
 
-Follow this top to bottom when you're at your PC. At the end you'll have two
-placeholder animals (capsules) running and jumping around a toon-shaded greybox
-room in split-screen — **no asset pack needed yet**. Section 8 covers swapping
-in real dog/cat models later.
+Follow this top to bottom when you're at your PC. Sections 1–7 get Milestone 1
+running: two placeholder animals (capsules) in a toon-shaded greybox room in
+split-screen — **no asset pack needed**. Section 8 adds the first co-op puzzle
+(Milestone 2), section 9 the Yarn Spinner dialogue with animalese voices
+(Milestone 3 — no audio assets needed either, the blip is synthesized in
+code). Section 10 covers swapping in real dog/cat models later.
 
-Estimated time: 45–60 minutes.
+Estimated time: 45–60 min for Milestone 1, then ~45 min for 2+3.
+
+Do a Play-test at the end of each section marked ▶ — if something's wrong,
+it's much easier to pinpoint before moving on.
 
 ---
 
@@ -154,7 +159,133 @@ dog — it can reach the Ledge, the dog can't.
 
 If anything misbehaves, copy the Console output and describe what you saw.
 
-## 8. Later — swapping in the real animal pack
+## 8. Milestone 2 — the first co-op puzzle
+
+Goal: the dog shoves a crate next to a high ledge; the cat jumps crate → ledge
+(only the cat jumps high enough), presses a paw switch, and a gate opens for
+both. Neither animal can do it alone.
+
+### 8a. Set the cat's identity
+
+1. Open the **Cat prefab** (double-click in `_Game/Prefabs`). On its Animal
+   Controller set **Kind = Cat**. (New field; the Dog prefab's default `Dog`
+   is already right.) Save with Ctrl/Cmd-S and exit the prefab.
+2. On **both** prefabs: Add Component → **Interactor** (my script). Leave
+   defaults.
+
+### 8b. Cut a gateway into the north wall
+
+1. Delete `Wall_N`, replace with two cubes (same `M_Walls` material):
+
+   | Object | Position | Scale |
+   |---|---|---|
+   | Wall_N_Left | -6.5, 1.5, 7 | 7, 3, 0.3 |
+   | Wall_N_Right | 6.5, 1.5, 7 | 7, 3, 0.3 |
+   | Gate | 0, 1.5, 7 | 6, 3, 0.3 |
+
+2. On `Gate`: Add Component → **Sliding Gate**. Leave defaults (it slides
+   down into the floor). Give it `M_Crate` material so it reads as wood.
+3. Build the annex behind the gate (this is what the puzzle unlocks):
+
+   | Object | Position | Scale | Material |
+   |---|---|---|---|
+   | Floor_Annex | 0, -0.5, 10 | 8, 1, 6 | M_Floor |
+   | Annex_N | 0, 1.5, 13 | 8, 3, 0.3 | M_Walls |
+   | Annex_E | 4, 1.5, 10 | 0.3, 3, 6 | M_Walls |
+   | Annex_W | -4, 1.5, 10 | 0.3, 3, 6 | M_Walls |
+
+### 8c. The switch ledge and paw switch
+
+1. Cube `SwitchLedge`: Position `(4, 2.75, 6)`, Scale `(2, 1.5, 1.5)`,
+   material `M_Walls`. Its top is at y=3.5 — too high for the cat from the
+   ground (jump apex 2.4), reachable from the top of the big crate (1.5 + 2.4).
+2. `GameObject → 3D Object → Cylinder`, rename `PawSwitch`: Position
+   `(4, 3.6, 6)`, Scale `(0.6, 0.2, 0.6)`, material `M_Crate`.
+   Add Component → **Paw Switch** (Allowed Animal auto-sets to Cat).
+   Drag the cylinder itself into its own **Press Visual** slot.
+3. On `Crate_2` (the 1.5-scale crate): Add Component → **Pushable Crate**
+   (Allowed Animal auto-sets to Dog). Leave defaults.
+4. Wire the switch: on Paw Switch's **Activated** event click **+**, drag
+   `Gate` into the object slot, and pick **SlidingGate → Open** from the
+   function dropdown.
+
+▶ **Play-test:** Dog presses **E** next to Crate_2 → it slides one step away
+from him. Shove it next to SwitchLedge. Cat (arrows) jumps onto the crate,
+then onto the ledge, presses **Right Shift** on the switch → gate slides open
+and both animals can enter the annex. Confirm: the cat can't reach the ledge
+from the floor, the dog can't get onto the crate, and the crate refuses to
+slide into walls.
+
+## 9. Milestone 3 — dialogue with animalese voices
+
+### 9a. Install Yarn Spinner + create the Yarn project
+
+1. `Window → Package Manager → + → Add package from git URL…` →
+   `https://github.com/YarnSpinnerTool/YarnSpinner-Unity.git`
+2. In `Assets/_Game/Dialogue` (the folder with `Act1_Meeting.yarn`):
+   right-click → `Create → Yarn Spinner → Yarn Project`, name it
+   `ImpoundedDialogue`. It automatically includes the `.yarn` files next to it.
+
+### 9b. Dialogue runner
+
+1. `GameObject → Create Empty` → rename `DialogueSystem`.
+2. Add Component → **Dialogue Runner** (Yarn Spinner's). Set:
+   - **Yarn Project** → `ImpoundedDialogue`
+   - **Start Automatically** → OFF
+   - If it created default view/presenter children or list entries, clear the
+     presenter list — we add our own below.
+
+### 9c. Dialogue UI
+
+1. `GameObject → UI → Canvas`. If Unity offers to replace the EventSystem's
+   input module with the Input System one, accept.
+2. Right-click the Canvas → `UI → Panel`, rename `DialogueBox`. In its Rect
+   Transform set **Anchor Min (0.15, 0.03)** and **Anchor Max (0.85, 0.25)**,
+   then Left/Right/Top/Bottom offsets all `0`. Darken its Image color
+   (e.g. `26221E` at ~85% alpha).
+3. Add Component on `DialogueBox` → **Canvas Group**.
+4. Right-click `DialogueBox` → `UI → Text - TextMeshPro` (if prompted, click
+   **Import TMP Essentials**, then close that window). Rename `SpeakerLabel`:
+   anchor top-left, position it in the panel's top-left corner (e.g. Pos X
+   `120`, Pos Y `-25`, Width `220`, Height `40`), font size `24`, bold,
+   color warm yellow `FFD98E`.
+5. Add another TMP text, rename `LineText`: anchors Min `(0.05, 0.1)`, Max
+   `(0.95, 0.65)`, offsets 0, font size `28`, color near-white.
+6. On `DialogueBox`, Add Component ×3 (my scripts):
+   - **Typewriter Text** — drag `LineText` into its Text slot.
+   - **Animalese Voice** — (an AudioSource gets added automatically; leave both
+     at defaults).
+   - **Animalese Presenter** — assign: Dialogue Box → the `DialogueBox`'s own
+     Canvas Group, Speaker Label → `SpeakerLabel`, Typewriter →
+     the Typewriter Text component, Voice → the Animalese Voice component.
+     Leave **Speaker Voices** empty — Dog/Cat defaults are built in.
+7. On `DialogueSystem`'s Dialogue Runner, add the `DialogueBox`
+   (its Animalese Presenter) to the **Dialogue Presenters** list.
+
+### 9d. Triggers
+
+1. `GameObject → Create Empty` → `MeetingZone`, Position `(0, 1, 0)`.
+   Add Component → **Box Collider**: check **Is Trigger**, Size `(6, 2, 6)`.
+   Add Component → **Dialogue Trigger**: Runner → `DialogueSystem`,
+   Node Name `Act1_Meeting`, Require Both Animals ✓.
+2. `GameObject → Create Empty` → `GateOpenDialogue`. Add Component →
+   **Dialogue Trigger**: Runner → `DialogueSystem`, Node Name `Act1_GateOpen`.
+3. On the `PawSwitch`'s **Activated** event, click **+** again, drag in
+   `GateOpenDialogue`, pick **DialogueTrigger → Play**.
+
+▶ **Play-test:** walk both animals into the middle of the room → the dialogue
+box appears and the meeting scene plays: letters type out with pitched blips,
+low for the dog, high squeaky for the cat. Space/E (or P2's Right Ctrl/Right
+Shift) skips to the full line, then advances. After the cat presses the paw
+switch, the gate opens AND the second exchange plays. Movement stays live
+during dialogue (intentional for now — It Takes Two style chatter).
+
+If the Console shows compile errors mentioning `DialoguePresenterBase`,
+`YarnTask` or `LineCancellationToken`, your Yarn Spinner version's API differs
+from what I targeted (v3.x) — paste me the errors and I'll adjust
+`AnimalesePresenter.cs`; everything else is Yarn-independent.
+
+## 10. Later — swapping in the real animal pack
 
 When you buy a pack (polyperfect Low Poly Animated Animals, or makemakex
 Cat/Dog):
